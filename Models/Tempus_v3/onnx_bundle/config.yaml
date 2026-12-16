@@ -1,0 +1,242 @@
+{
+  "onnx_model_name": {
+    "value": "tft_20250628_122613_6d872b_fp8.onnx"
+  },
+  "batch_size": {
+    "value": 256
+  },
+  "max_encoder_length": {
+    "value": 30
+  },
+  "max_prediction_length": {
+    "value": 3
+  },
+  "prediction_window": {
+    "value": 3
+  },
+  "output_size": {
+    "value": 7
+  },
+  "static_categoricals": {
+    "value": [
+      "sic_sector"
+    ]
+  },
+  "static_reals": {
+    "value": [
+      "encoder_length"
+    ]
+  },
+  "x_categoricals": {
+    "value": [
+      "sic_sector"
+    ]
+  },
+  "x_reals": {
+    "value": [
+      "encoder_length",
+      "day_of_week",
+      "sent_count_T0",
+      "sent_mean_T0",
+      "sent_vol_T0",
+      "sent_sum_3d",
+      "buzz_score_T0",
+      "pos_ratio_T0",
+      "neg_ratio_T0",
+      "atr_5",
+      "log_ret_1",
+      "log_ret_2",
+      "log_ret_3",
+      "sma_5_close",
+      "ema_fast5_slow10",
+      "rsi_3",
+      "rsi_7",
+      "macd_fast5_slow13",
+      "bb_width_10",
+      "real_vol_5",
+      "obv",
+      "mfi_5",
+      "dollar_vol_z",
+      "stoch_k_5",
+      "stoch_d_5",
+      "adx_7",
+      "williams_r_7"
+    ]
+  },
+  "embedding_labels": {
+    "value": {
+      "sic_sector": {
+        "Communication": 0,
+        "Consumer_Discretionary": 1,
+        "Consumer_Staples": 2,
+        "Energy": 3,
+        "Financial": 4,
+        "Healthcare": 5,
+        "Industrials": 6,
+        "Materials": 7,
+        "Other": 8,
+        "Real_Estate": 9,
+        "Technology": 10,
+        "Unknown": 11,
+        "Utilities": 12
+      }
+    }
+  },
+  "embedding_sizes": {
+    "value": {
+      "sic_sector": [
+        13,
+        7
+      ]
+    }
+  },
+  "embedding_paddings": {
+    "value": []
+  },
+  "time_varying_categoricals_decoder": {
+    "value": []
+  },
+  "time_varying_categoricals_encoder": {
+    "value": []
+  },
+  "time_varying_reals_decoder": {
+    "value": [
+      "day_of_week",
+      "sent_count_T0",
+      "sent_mean_T0",
+      "sent_vol_T0",
+      "sent_sum_3d",
+      "buzz_score_T0",
+      "pos_ratio_T0",
+      "neg_ratio_T0",
+      "atr_5",
+      "log_ret_1",
+      "log_ret_2",
+      "log_ret_3"
+    ]
+  },
+  "time_varying_reals_encoder": {
+    "value": [
+      "day_of_week",
+      "sent_count_T0",
+      "sent_mean_T0",
+      "sent_vol_T0",
+      "sent_sum_3d",
+      "buzz_score_T0",
+      "pos_ratio_T0",
+      "neg_ratio_T0",
+      "atr_5",
+      "log_ret_1",
+      "log_ret_2",
+      "log_ret_3",
+      "sma_5_close",
+      "ema_fast5_slow10",
+      "rsi_3",
+      "rsi_7",
+      "macd_fast5_slow13",
+      "bb_width_10",
+      "real_vol_5",
+      "obv",
+      "mfi_5",
+      "dollar_vol_z",
+      "stoch_k_5",
+      "stoch_d_5",
+      "adx_7",
+      "williams_r_7"
+    ]
+  },
+  "dataset_parameters": {
+    "value": {
+      "add_encoder_length": true,
+      "add_relative_time_idx": false,
+      "add_target_scales": false,
+      "allow_missing_timesteps": true,
+      "categorical_encoders": {
+        "__group_id__Ticker": "NaNLabelEncoder(add_nan=False, warn=True)",
+        "sic_sector": "NaNLabelEncoder(add_nan=False, warn=True)"
+      },
+      "constant_fill_strategy": null,
+      "group_ids": [
+        "Ticker"
+      ],
+      "lags": null,
+      "max_encoder_length": 30,
+      "max_prediction_length": 3,
+      "min_encoder_length": 15,
+      "min_prediction_idx": 0,
+      "min_prediction_length": 3,
+      "predict_mode": false,
+      "randomize_length": null,
+      "scalers": {
+        "adx_7": "StandardScaler()",
+        "atr_5": "StandardScaler()",
+        "bb_width_10": "StandardScaler()",
+        "buzz_score_T0": "StandardScaler()",
+        "day_of_week": "StandardScaler()",
+        "dollar_vol_z": "StandardScaler()",
+        "ema_fast5_slow10": "StandardScaler()",
+        "encoder_length": "StandardScaler()",
+        "log_ret_1": "StandardScaler()",
+        "log_ret_2": "StandardScaler()",
+        "log_ret_3": "StandardScaler()",
+        "macd_fast5_slow13": "StandardScaler()",
+        "mfi_5": "StandardScaler()",
+        "neg_ratio_T0": "StandardScaler()",
+        "obv": "StandardScaler()",
+        "pos_ratio_T0": "StandardScaler()",
+        "real_vol_5": "StandardScaler()",
+        "rsi_3": "StandardScaler()",
+        "rsi_7": "StandardScaler()",
+        "sent_count_T0": "StandardScaler()",
+        "sent_mean_T0": "StandardScaler()",
+        "sent_sum_3d": "StandardScaler()",
+        "sent_vol_T0": "StandardScaler()",
+        "sma_5_close": "StandardScaler()",
+        "stoch_d_5": "StandardScaler()",
+        "stoch_k_5": "StandardScaler()",
+        "williams_r_7": "StandardScaler()"
+      },
+      "static_categoricals": [
+        "sic_sector"
+      ],
+      "static_reals": [],
+      "target": "Close",
+      "target_normalizer": "EncoderNormalizer(\n\tmethod='standard',\n\tcenter=True,\n\tmax_length=None,\n\ttransformation='log',\n\tmethod_kwargs={}\n)",
+      "time_idx": "time_idx",
+      "time_varying_known_categoricals": null,
+      "time_varying_known_reals": [
+        "day_of_week",
+        "sent_count_T0",
+        "sent_mean_T0",
+        "sent_vol_T0",
+        "sent_sum_3d",
+        "buzz_score_T0",
+        "pos_ratio_T0",
+        "neg_ratio_T0",
+        "atr_5",
+        "log_ret_1",
+        "log_ret_2",
+        "log_ret_3"
+      ],
+      "time_varying_unknown_categoricals": null,
+      "time_varying_unknown_reals": [
+        "sma_5_close",
+        "ema_fast5_slow10",
+        "rsi_3",
+        "rsi_7",
+        "macd_fast5_slow13",
+        "bb_width_10",
+        "real_vol_5",
+        "obv",
+        "mfi_5",
+        "dollar_vol_z",
+        "stoch_k_5",
+        "stoch_d_5",
+        "adx_7",
+        "williams_r_7"
+      ],
+      "variable_groups": null,
+      "weight": null
+    }
+  }
+}

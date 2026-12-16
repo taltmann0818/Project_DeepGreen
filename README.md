@@ -133,3 +133,43 @@ The reporting demonstration fits a deterministic linear model and runs the actua
 ```
 
 For a fresh workspace, adding `--online` logs one demonstration run and creates the local bundle under `reports/demo-ohlcv-linear-v1`. The online command refuses to overwrite a prior bundle. Run `.venv/bin/python -m deepgreen.reporting` to publish its W&B Report. Rerunning the reporting command reads the saved URL and refreshes the local PDF without creating another report. The PDF is a static rendering of the verified report text and run metrics. The SDK report remains interactive. Adapt the study-specific interpretation and metrics before publishing other experiments. Follow [AGENTS.md](AGENTS.md) for registration and review.
+
+## Local exploratory Tempus comparison
+
+The [TFT design](Research/tft_architecture_rl_experiment.md) has a local, price-only implementation. It uses reconstructed clocks, revised SIP history and the supplied Tempus v3 graph. The design remains unregistered. This implementation cannot release the final 126 sessions, access the broker or publish to W&B. It does not simulate contracts.
+
+From the repository root with the verified snapshot, panel, pinned Rust binary, CPU ONNX Runtime and v3 bundle in place, use the following commands for a fresh output directory. Preserve the existing [local protocol](reports/tempus-v1/exploratory/protocol.md) in that directory before starting. Existing inputs and run folders are protected against replacement.
+
+```sh
+.venv/bin/python -m pip install -r requirements-tft.txt
+.venv/bin/python -m deepgreen.tft_data
+.venv/bin/python -m deepgreen.tft_train 0 1 2 3 4
+.venv/bin/python -m deepgreen.tft_verify rust 2 3 4
+.venv/bin/python -m deepgreen.tft_train 6 5
+.venv/bin/python -m deepgreen.tft_verify 6 5
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/python -m deepgreen.tft_evaluate
+.venv/bin/python -m deepgreen.tft_report
+```
+
+- The input reader selects 32 symbols by taking the lowest SHA-256 digests of UTF-8 tickers in the core list. Each decision needs a 128-session continuous history and a valid reconstructed issuer mapping. Price data ends at the last development label on January 31, 2019. SPY supplies the trailing 60-session beta and realized market return. The same 27-feature adapter feeds every arm. Sector is Unknown and event columns are zero.
+- The authoritative control uses the frozen graph directly via the pinned Rust `--no-env --tft-run` command on each date. The `rust/` folder contains the prices and both conversions. The Python runtime predictions in the frozen arm folders are retained only to diagnose runtime drift. The original graph uses dynamic quantization. Do not batch unrelated dates together.
+- T2 is a compact reconstruction with soft feature selection, an LSTM and shared-value attention. T3 adds causal convolutions and an ordered head. T4 adds ranking loss. T6 and T5 both start at each T4 checkpoint and freeze its widths. Run T6 first so T5 can match its actual update count. The candidate exports expect float32 input `x` of shape (batch, 33, 27) with encoder rows first. They return (batch, 3, 7) log returns relative to the last close. They are research adapters and cannot replace the deployed graph.
+- Local files under [reports/tempus-v1/exploratory](reports/tempus-v1/exploratory) include the ledger, curves, model exports, daily comparisons and paired intervals. In `predictions.parquet`, seed 0 denotes a deterministic control. Columns h1_q02 through h3_q98 contain log returns. T0 uses the encoder log-price center and all other arms use the last close. The signed score is the within-date rank of the beta-neutralized median divided by forecast volatility. Factor controls omit sector and size. Matched-quintile spreads are retrospective diagnostics subject to outcome availability and a 5 bp turnover proxy.
+
+### Full-core T2 follow-up
+
+The [updated exploratory report](Research/tempus-v1-exploratory-local-053df3cc.pdf) compares the frozen Tempus v3 graph with three T2 seeds on the complete 164-symbol candidate list. The [original 32-symbol report](reports/tempus-v1/exploratory/original-32.pdf) is preserved separately. The same development dates were used to select T2, so this comparison cannot establish performance on a new period.
+
+The [core164 directory](reports/tempus-v1/core164) holds its own protocol, ledger, inputs, coverage, checkpoints and results. The worker verifies the original pinned files and requires the local preflight hashes in reports/tempus-v1/offline-checks-053df3cc.json. To reproduce in a clean workspace with those hashes and the same core164/protocol.md, run the commands below after installing requirements-tft.txt. Existing run directories are protected. No test-release switch is available.
+
+```sh
+.venv/bin/python -m deepgreen.tft_core
+.venv/bin/python -m deepgreen.tft_core_coverage
+.venv/bin/python -m deepgreen.tft_verify core164
+.venv/bin/python -m deepgreen.tft_evaluate --core164
+.venv/bin/python -m deepgreen.tft_core_audit
+.venv/bin/python -m deepgreen.tft_core_report
+```
+
+The report generator writes core164/core164.pdf for inspection. The baseline uses a fresh full-date Rust inference pass because cross-sectional batching affects the quantized graph. Each new T2 fit selects its earliest minimum validation pinball, stops after five consecutive epochs without improvement and runs at most 30 epochs. The audit reopens all saved checkpoints, recomputes validation loss and checks daily IC, direction and net spread against the local prediction table. Coverage counts use the first applicable exclusion on each ticker-date.
