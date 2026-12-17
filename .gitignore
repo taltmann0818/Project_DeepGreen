@@ -13,3 +13,6 @@ Models/**/*.safetensors
 .DS_Store
 /Models/Tempus_tft/tft_20250628_122613_6d872b_fp8.onnx
 /Models/Tempus_v3/tft_20250628_122613_6d872b_fp8.onnx
+/Models/KiT_step_market_284M.pt
+
+/Models/KiT_step_market_284M_fp8.onnx

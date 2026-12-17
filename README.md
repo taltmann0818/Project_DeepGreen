@@ -173,3 +173,25 @@ The [core164 directory](reports/tempus-v1/core164) holds its own protocol, ledge
 ```
 
 The report generator writes core164/core164.pdf for inspection. The baseline uses a fresh full-date Rust inference pass because cross-sectional batching affects the quantized graph. Each new T2 fit selects its earliest minimum validation pinball, stops after five consecutive epochs without improvement and runs at most 30 epochs. The audit reopens all saved checkpoints, recomputes validation loss and checks daily IC, direction and net spread against the local prediction table. Coverage counts use the first applicable exclusion on each ticker-date.
+
+## KiT FP8 comparison and forecast plots
+
+The [January 2026 design](Research/kit_h3.md) compares frozen KiT, Chronos-Bolt small and Kronos small on 20 reconstructed sessions. To reproduce in a clean workspace, install requirements-tft.txt, place the original KiT checkpoint at Models/KiT_step_market_284M.pt and keep the two safetensors, tokenizer, verified SIP panel and pinned DeepGreen binary in their original locations. The offline Rust build reads the pinned Git object from ~/RustRoverProjects/DeepGreenAlgo and needs cached Cargo dependencies.
+
+```sh
+git clone https://github.com/Luciferbobo/KiT.git artifacts/kit-source
+git -C artifacts/kit-source checkout --detach 78c77f9bb44b7829162644966a2828c95c982d00
+.venv/bin/python -m deepgreen.kit_export
+bash scripts/build-kit-controls.sh
+.venv/bin/python -m deepgreen.kit_study KiT Chronos Kronos
+.venv/bin/python -m deepgreen.kit_replay
+.venv/bin/python -m deepgreen.kit_overlay
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/python -m deepgreen.kit_pdf --local
+```
+
+The [exporter](deepgreen/kit_export.py) writes a weight-only E4M3FN ONNX velocity model with FP32 computation. It refuses to overwrite an existing graph. Input z has shape [batch, context + 3, 5] and contains clean normalized history followed by three noisy target tokens. Supply t and the unpadded calendar and identity tensors listed in KEYS. The output is the three-token velocity. The [sampler](deepgreen/kit_study.py) performs the Euler updates and price reconstruction. The study uses US daily scales fitted before the evaluation. The local predictions file records these scales.
+
+Use the [shared PDF charts](deepgreen/forecast_plot.py) and [aggregate W&B panels](deepgreen/kit_publish.py) when adapting reports. The local example shows historical candles, observed volume, future realized prices, each model's forecast path and available uncertainty. Keep single-name inputs and predictions local. For authorized aggregate publication run `WANDB_MODE=online .venv/bin/python -m deepgreen.kit_publish`, then `.venv/bin/python -m deepgreen.kit_pdf` after verified readback. Retain the evaluation directory and report ID for corrections.
+
+The added Tempus comparison requires the corrected NextGen evaluation, its January aux2026 tensors and the v3 bundle. The chart worker verifies the stored model and forecast hashes, requires a unique exact match for each historical input and uses v3 raw prices. The original three-arm test stays fixed.
